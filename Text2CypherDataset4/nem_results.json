@@ -1,0 +1,58 @@
+{
+  "codellama": {
+    "num_samples": 2348,
+    "num_matches": 181,
+    "normalized_exact_match": 0.0771,
+    "by_graph": {
+      "company": 0.0576,
+      "fictional_character": 0.0753,
+      "flight_accident": 0.1323,
+      "geography": 0.0984,
+      "movie": 0.0748,
+      "nba": 0.0889,
+      "politics": 0.0436
+    }
+  },
+  "gpt4o-mini": {
+    "num_samples": 2348,
+    "num_matches": 180,
+    "normalized_exact_match": 0.0767,
+    "by_graph": {
+      "company": 0.0548,
+      "fictional_character": 0.0675,
+      "flight_accident": 0.127,
+      "geography": 0.0929,
+      "movie": 0.0773,
+      "nba": 0.1,
+      "politics": 0.0487
+    }
+  },
+  "llama": {
+    "num_samples": 2348,
+    "num_matches": 178,
+    "normalized_exact_match": 0.0758,
+    "by_graph": {
+      "company": 0.0576,
+      "fictional_character": 0.0571,
+      "flight_accident": 0.1217,
+      "geography": 0.082,
+      "movie": 0.0848,
+      "nba": 0.0963,
+      "politics": 0.059
+    }
+  },
+  "mistral": {
+    "num_samples": 2348,
+    "num_matches": 150,
+    "normalized_exact_match": 0.0639,
+    "by_graph": {
+      "company": 0.0432,
+      "fictional_character": 0.0468,
+      "flight_accident": 0.0952,
+      "geography": 0.0902,
+      "movie": 0.0574,
+      "nba": 0.0889,
+      "politics": 0.0487
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "overall": {
+    "execution_accuracy": 0.7781,
+    "psjs": 0.0,
+    "executable": 0.7839
+  },
+  "by_graph": {
+    "company": 0.7781
+  },
+  "by_match": {
+    "special_three-node-groupby": 0.3864,
+    "special_optional-match": 0.5526,
+    "basic_(n)-(m0*),(n)-(m1*)": 1.0,
+    "special_union": 0.4043,
+    "basic_(n)=(m0)": 0.9565,
+    "special_time-sensitive": 1.0,
+    "special_comparison": 1.0,
+    "basic_(n)-(m0*)": 1.0,
+    "basic_(n)-(m0)-(m1*)": 0.9464,
+    "basic_(n)": 1.0,
+    "basic_(n*)": 1.0,
+    "basic_(n)-(m0)": 0.9
+  },
+  "by_return": {
+    "n_prop_combined": 1.0,
+    "n_where": 1.0,
+    "n_name": 0.987,
+    "n_agg": 0.7333,
+    "n_argmax": 1.0,
+    "n_order_by": 1.0
+  }
+}

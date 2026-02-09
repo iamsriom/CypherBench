@@ -29,17 +29,28 @@ METRIC_FUNC_MAPPING = {
 }
 
 
-def compute_metrics(item: Nl2CypherSample, metrics, neo4j_conn):
+def compute_metrics(item: Nl2CypherSample, metrics, neo4j_conn, empty_result_is_wrong: bool = False):
     item = copy.deepcopy(item)
     for m in metrics:
         pred_cypher = item.pred_cypher
         if pred_cypher.endswith('<end_of_turn>'):
             pred_cypher = pred_cypher[:-len('<end_of_turn>')].strip()
-        item.metrics[m] = METRIC_FUNC_MAPPING[m](
-            pred_cypher=pred_cypher,
-            target_cypher=item.gold_cypher,
-            neo4j_connector=neo4j_conn
-        )
+        if m == 'execution_accuracy':
+            acc, both_empty = execution_accuracy(
+                pred_cypher=pred_cypher,
+                target_cypher=item.gold_cypher,
+                neo4j_connector=neo4j_conn,
+                empty_result_is_wrong=empty_result_is_wrong,
+            )
+            item.metrics[m] = acc
+            item.metrics['_both_empty'] = 1.0 if both_empty else 0.0  # for post-process stricter agg
+            item.metrics['execution_accuracy_strict'] = 0.0 if both_empty else acc  # both empty = wrong
+        else:
+            item.metrics[m] = METRIC_FUNC_MAPPING[m](
+                pred_cypher=pred_cypher,
+                target_cypher=item.gold_cypher,
+                neo4j_connector=neo4j_conn
+            )
     return item
 
 
@@ -65,6 +76,12 @@ def main():
     parser.add_argument('--num_threads', type=int, default=8)
     parser.add_argument('--metrics', nargs='+', default=['execution_accuracy', 'psjs', 'executable'])
     parser.add_argument('--metric_for_agg', default='execution_accuracy')
+    parser.add_argument('--graphs', nargs='+', default=None,
+                        help='Only evaluate samples for these graphs. If omitted, use all test_domains.')
+    parser.add_argument('--partial_output_suffix', default=None,
+                        help='If set, write result_with_metrics and aggregated_metrics with this suffix (e.g. _batch1)')
+    parser.add_argument('--empty_result_is_wrong', action='store_true',
+                        help='For execution_accuracy: treat "both queries return 0 rows" as wrong (0.0). Default: both empty = correct (1.0).')
     args = parser.parse_args()
     print(args)
     print()
@@ -75,21 +92,34 @@ def main():
     with open(args.neo4j_info) as fin:
         neo4j_info = json.load(fin)
 
+    graphs_to_use = args.graphs if args.graphs else neo4j_info['test_domains']
+    if args.graphs:
+        result = [item for item in result if item.graph in graphs_to_use]
+        print(f'Filtered to {len(result)} samples for graphs: {graphs_to_use}')
+
     graph2conn = {graph: Neo4jConnector(name=graph, **neo4j_info['full'][graph])
-                  for graph in neo4j_info['test_domains']}
+                  for graph in graphs_to_use}
 
     # Use ThreadPoolExecutor for multithreading
     result_with_metrics = []
     with ThreadPoolExecutor(max_workers=args.num_threads) as executor:
-        futures = [executor.submit(compute_metrics, item, args.metrics, graph2conn[item.graph]) for item in result]
+        futures = [executor.submit(compute_metrics, item, args.metrics, graph2conn[item.graph], args.empty_result_is_wrong) for item in result]
         for future in tqdm(as_completed(futures), total=len(result)):
             result_with_metrics.append(future.result())
 
     aggregated = {}
     aggregated['overall'] = {m: avg_and_round([item.metrics[m] for item in result_with_metrics]) for m in args.metrics}
+    if any(item.metrics.get('execution_accuracy_strict') is not None for item in result_with_metrics):
+        aggregated['overall']['execution_accuracy_strict'] = avg_and_round(
+            [item.metrics['execution_accuracy_strict'] for item in result_with_metrics]
+        )
 
     metric_for_agg = args.metric_for_agg
     aggregated['by_graph'] = aggregate([(item.graph, item.metrics[metric_for_agg]) for item in result_with_metrics])
+    if any(item.metrics.get('execution_accuracy_strict') is not None for item in result_with_metrics):
+        aggregated['by_graph_strict'] = aggregate(
+            [(item.graph, item.metrics['execution_accuracy_strict']) for item in result_with_metrics]
+        )
     aggregated['by_match'] = aggregate([(item.from_template.match_category, item.metrics[metric_for_agg])
                                         for item in result_with_metrics])
     aggregated['by_return'] = aggregate(
@@ -97,12 +127,13 @@ def main():
          for item in result_with_metrics if item.from_template.return_pattern_id in RETURN_PATTERN_MAPPING]
     )
 
-    output_path = os.path.join(args.result_dir, f'result_with_metrics.json')
+    suffix = args.partial_output_suffix or ''
+    output_path = os.path.join(args.result_dir, f'result_with_metrics{suffix}.json')
     with open(output_path, 'w') as fout:
         json.dump([item.model_dump(mode='json') for item in result_with_metrics], fout, indent=2)
     print(f'Saved result with metrics to {output_path}')
 
-    output_path = os.path.join(args.result_dir, f'aggregated_metrics.json')
+    output_path = os.path.join(args.result_dir, f'aggregated_metrics{suffix}.json')
     with open(output_path, 'w') as fout:
         json.dump(aggregated, fout, indent=2)
     print(f'Saved aggregated metrics to {output_path}')

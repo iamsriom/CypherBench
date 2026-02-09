@@ -1,0 +1,29 @@
+{
+  "overall": {
+    "execution_accuracy": 0.7948,
+    "psjs": 0.0301,
+    "executable": 0.8286
+  },
+  "by_graph": {
+    "fictional_character": 0.7948
+  },
+  "by_match": {
+    "special_comparison": 0.75,
+    "basic_(n)=(m0)": 0.9643,
+    "special_union": 0.4222,
+    "basic_(n)-(m0)-(m1*)": 1.0,
+    "basic_(n)": 0.8571,
+    "special_optional-match": 0.5714,
+    "basic_(n)-(m0*),(n)-(m1*)": 0.9655,
+    "special_three-node-groupby": 0.5909,
+    "basic_(n)-(m0*)": 0.9636,
+    "basic_(n)-(m0)": 0.8966,
+    "basic_(n*)": 1.0
+  },
+  "by_return": {
+    "n_agg": 0.8519,
+    "n_name": 0.9663,
+    "n_prop_combined": 0.9798,
+    "n_where": 1.0
+  }
+}

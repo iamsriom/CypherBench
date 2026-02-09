@@ -1,0 +1,32 @@
+{
+  "overall": {
+    "execution_accuracy": 0.8103,
+    "psjs": 0.0,
+    "executable": 0.8154
+  },
+  "by_graph": {
+    "politics": 0.8103
+  },
+  "by_match": {
+    "special_three-node-groupby": 0.6304,
+    "basic_(n)-(m0*),(n)-(m1*)": 0.9474,
+    "basic_(n)-(m0)-(m1*)": 0.9615,
+    "special_union": 0.5273,
+    "basic_(n)-(m0)": 1.0,
+    "special_time-sensitive": 1.0,
+    "special_optional-match": 0.4146,
+    "basic_(n*)": 1.0,
+    "basic_(n)=(m0)": 0.8571,
+    "basic_(n)-(m0*)": 1.0,
+    "basic_(n)": 1.0,
+    "special_comparison": 1.0
+  },
+  "by_return": {
+    "n_name": 0.9733,
+    "n_prop_combined": 0.9655,
+    "n_order_by": 1.0,
+    "n_agg": 0.8824,
+    "n_argmax": 1.0,
+    "n_where": 1.0
+  }
+}

@@ -35,6 +35,9 @@ if [ "$missing_files" = true ]; then
   exit 1
 fi
 
-# Run docker-compose
+# Run docker-compose (set auth if not already set; must match neo4j_info.json)
+export NEO4J_USERNAME="${NEO4J_USERNAME:-neo4j}"
+export NEO4J_PASSWORD="${NEO4J_PASSWORD:-cypherbench}"
 echo "All required graph files are present. Starting Docker Compose."
 docker-compose -f docker-compose-test.yml -p cypherbench_test up -d
+echo "Neo4j test graphs starting. Wait a few minutes for graph loading, then run: python scripts/print_db_status.py"

@@ -1,0 +1,20 @@
+{
+  "overall": {
+    "execution_accuracy": 0.629,
+    "execution_accuracy_strict": 0.629,
+    "psjs": 0.1815,
+    "executable": 0.8309
+  },
+  "by_graph": {
+    "company": 0.7867,
+    "fictional_character": 0.2831,
+    "flight_accident": 0.3016,
+    "geography": 0.8333,
+    "movie": 0.8254,
+    "nba": 0.3185,
+    "politics": 0.8103
+  },
+  "by_graph_strict": {
+    "company": 0.0749
+  }
+}

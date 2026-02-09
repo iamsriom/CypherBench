@@ -1,0 +1,30 @@
+{
+  "overall": {
+    "execution_accuracy": 0.8716,
+    "psjs": 0.0,
+    "executable": 0.8743
+  },
+  "by_graph": {
+    "geography": 0.8716
+  },
+  "by_match": {
+    "basic_(n)": 1.0,
+    "special_comparison": 1.0,
+    "basic_(n)-(m0*)": 1.0,
+    "basic_(n)-(m0)-(m1*)": 1.0,
+    "special_optional-match": 0.5122,
+    "special_three-node-groupby": 0.9643,
+    "basic_(n)-(m0)": 0.9231,
+    "basic_(n)-(m0*),(n)-(m1*)": 0.9828,
+    "special_union": 0.5636,
+    "basic_(n*)": 1.0
+  },
+  "by_return": {
+    "n_name": 1.0,
+    "n_where": 1.0,
+    "n_prop_combined": 1.0,
+    "n_agg": 0.9167,
+    "n_order_by": 1.0,
+    "n_argmax": 1.0
+  }
+}

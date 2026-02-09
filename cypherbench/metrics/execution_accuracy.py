@@ -52,10 +52,19 @@ def to_hashable(obj, unorder_list=True):
 def execution_accuracy(pred_cypher: str,
                        target_cypher: str,
                        neo4j_connector: Neo4jConnector,
-                       timeout: int = 120) -> float:
-    """Execution accuracy for two cypher queries"""
+                       timeout: int = 120,
+                       empty_result_is_wrong: bool = False) -> Tuple[float, bool]:
+    """
+    Execution accuracy: 1.0 iff predicted and gold queries return the same result set.
+    Returns (accuracy, both_empty): both_empty is True when both result sets had 0 rows.
+
+    - Result comparison: row order ignored unless gold contains 'order by'; column order
+      may differ (permutation allowed). Rows compared as multisets of values.
+    - If both queries return 0 rows: by default returns (1.0, True). Set empty_result_is_wrong=True
+      to return (0.0, True) for both-empty (stricter).
+    """
     if pred_cypher == target_cypher:
-        return 1.0
+        return (1.0, False)
     t0 = time.time()
     target_executed = neo4j_connector.run_query(target_cypher)
     target_seconds = time.time() - t0
@@ -70,22 +79,21 @@ def execution_accuracy(pred_cypher: str,
             neo4j.exceptions.CypherTypeError,
             neo4j.exceptions.ClientError,
     ) as e:
-        return 0.0
+        return (0.0, False)
     except TypeError as e:
-        # TODO: For some queries (e.g. queries that bind the path to a variable), the result is not hashable
-        # However, currently we don't have such queries in the benchmark
-        # So this exception indicates the predicted Cypher query is incorrect
-        return 0.0
+        return (0.0, False)
     except Exception as e:
         print(f"Warning: Exception {e} occurred while executing the predicted Cypher query {pred_cypher}")
-        return 0.0
+        return (0.0, False)
 
     target_executed = [{k: to_hashable(v) for k, v in record.items()} for record in target_executed]
-    return _compare_execution(
+    acc, both_empty = _compare_execution(
         pred_executed=pred_executed,
         target_executed=target_executed,
-        order_matters='order by' in target_cypher.lower()
+        order_matters='order by' in target_cypher.lower(),
+        empty_result_is_wrong=empty_result_is_wrong,
     )
+    return (acc, both_empty)
 
 
 def permute_tuple(element: Tuple, perm: Tuple) -> Tuple:
@@ -198,14 +206,15 @@ def to_tuples(result: List[Dict]) -> List[Tuple]:
 
 
 def _compare_execution(
-        pred_executed: list[dict], target_executed: list[dict], order_matters: bool
-) -> float:
-    """Execution match considering same order of the output"""
+        pred_executed: list[dict], target_executed: list[dict], order_matters: bool,
+        empty_result_is_wrong: bool = False,
+) -> Tuple[float, bool]:
+    """Execution match: same result set. Returns (1.0 or 0.0, both_empty)."""
     if not pred_executed and not target_executed:
-        return 1.0
+        return (0.0 if empty_result_is_wrong else 1.0, True)
     elif not pred_executed or not target_executed:
-        return 0.0
+        return (0.0, False)
 
     gold_tuples = to_tuples(target_executed)
     pred_tuples = to_tuples(pred_executed)
-    return float(result_eq(gold_tuples, pred_tuples, order_matters=order_matters))
+    return (float(result_eq(gold_tuples, pred_tuples, order_matters=order_matters)), False)
